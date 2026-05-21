@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Presence Controller</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #222;
+            color: #fff;
+        }
+
+        video {
+            border: 2px solid #555;
+            border-radius: 8px;
+            width: 640px;
+            height: 480px;
+            background-color: #000;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        #status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            background-color: #444;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Presence Controller</h1>
+    <video id="video" autoplay muted></video>
+    <div id="status">Initializing...</div>
+
+    <script>
+        // Global error handlers
+        window.addEventListener('error', function (event) {
+            document.getElementById('status').innerText = 'Uncaught Error: ' + event.message;
+            document.getElementById('status').style.color = 'red';
+        });
+        window.addEventListener('unhandledrejection', function (event) {
+            const reason = event.reason;
+            document.getElementById('status').innerText = 'Unhandled Promise: ' + (reason ? reason.message || reason : 'Unknown');
+            document.getElementById('status').style.color = 'red';
+        });
+
+        // Quick override to show status on the UI
+        const originalConsoleLog = console.log;
+        console.log = function (...args) {
+            const message = args.join(' ');
+            if (message.includes("Welcome back") || message.includes("User not recognized")) {
+                document.getElementById('status').innerText = message;
+            }
+            originalConsoleLog.apply(console, args);
+        };
+
+        const originalConsoleError = console.error;
+        console.error = function (...args) {
+            document.getElementById('status').innerText = 'Error: ' + args.join(' ');
+            document.getElementById('status').style.color = 'red';
+            originalConsoleError.apply(console, args);
+        }
+    </script>
+    <script src="./renderer.js"></script>
+</body>
+
+</html>
